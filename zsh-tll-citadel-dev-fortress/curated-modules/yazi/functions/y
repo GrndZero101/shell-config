@@ -1,0 +1,35 @@
+#autoload
+
+# Open yazi and leave the shell in the directory it quit in.
+#
+# The body is the upstream Bash/Zsh wrapper from yazi's Quick Start: q quits
+# and writes the cwd file, Q quits without it, so the shell stays put. Inside
+# a yazi subshell (YAZI_LEVEL set) it does not nest a second yazi: it moves to
+# the requested path, if any, then exits back to the parent yazi, which follows
+# through the module's zshexit hook. Run `command yazi` to nest on purpose.
+#
+# Arguments:
+#   $@: yazi arguments, such as a directory or file to open.
+# Returns:
+#   0 after yazi quits; inside a subshell, the shell exits instead.
+# Side effects:
+#   May change the current directory; in a subshell, exits the shell.
+
+emulate -L zsh
+
+if [[ -n "${YAZI_LEVEL:-}" ]]; then
+  if [[ -d "${1:-}" ]]; then
+    builtin cd -- "$1"
+  elif [[ -e "${1:-}" ]]; then
+    builtin cd -- "${1:A:h}"
+  fi
+  print -u2 -r -- "y: already inside yazi; returning to it (command yazi nests)"
+  exit
+fi
+
+local tmp cwd
+tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+command yazi "$@" --cwd-file="$tmp"
+IFS= read -r -d '' cwd < "$tmp"
+[ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd" || builtin true
+command rm -f -- "$tmp"

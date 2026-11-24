@@ -25,7 +25,7 @@ Current covered flows:
 - `csm tmux-profile` switching, brownfield refusals, and live reload on an
   isolated tmux socket
 - fortress live-shell module resolution in `fortress-hud` and `fortress-debug-interactive`
-- curated `aws` and `brew` module helpers, using stub CLIs that record calls
+- curated `aws`, `brew`, and `yazi` module helpers, using stub CLIs that record calls
 - real zsh tab completion via `tests/support/capture-completion.zsh`, which drives
   `zsh -f -i` in a pseudo-terminal and prints the offered candidates
 - terminal-only code paths such as `csm docs` rendering via

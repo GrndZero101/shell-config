@@ -85,6 +85,37 @@ fortress-register-operator-widgets() {
   done
 }
 
+# Add a module-owned Ctrl-G chord to the operator registry and bind it.
+# Modules load after the core bindings, so this registers the widget and binds
+# it in the same keymaps as the core rows. A key the registry already uses is
+# refused, so a module can never silently take over a core chord.
+# Arguments:
+#   $1: module name, for the startup warning on a refused key.
+#   $2: registry row: key, display, widget, action, notes (tab-separated).
+# Returns:
+#   0 when bound, 1 when the key is already taken.
+# Side effects:
+#   Appends to SHELL_FORTRESS_MODULE_OPERATOR_BINDINGS, calls zle -N and
+#   bindkey, or records a startup warning.
+fortress-register-module-operator-binding() {
+  local module_name="$1" binding_row="$2"
+  local key_sequence display_text widget_name action_text note_text existing_row keymap
+
+  IFS=$'\t' read -r key_sequence display_text widget_name action_text note_text <<< "${binding_row}"
+  for existing_row in ${(f)"$(fortress-operator-binding-specs)"}; do
+    if [[ "${existing_row%%$'\t'*}" == "${key_sequence}" ]]; then
+      fortress-record-startup-warning "module ${module_name}: ${display_text} is already bound; skipped"
+      return 1
+    fi
+  done
+
+  SHELL_FORTRESS_MODULE_OPERATOR_BINDINGS+=("${binding_row}")
+  zle -N "${widget_name}"
+  for keymap in emacs viins vicmd; do
+    bindkey -M "${keymap}" "${key_sequence}" "${widget_name}"
+  done
+}
+
 # Apply fortress's preferred autocomplete bindings after the plugin loads.
 # Arguments:
 #   None.

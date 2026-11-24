@@ -29,6 +29,7 @@ For the lifecycle model behind that rule, see
 | `pass` | Password-store aliases and small helper functions | `pass` | Best on personal workstation hosts with GPG/password-store already set up | opt-in |
 | `television` | Television-backed picker helpers and git-branch channels | `tv` | Best on interactive workstation hosts; useful but still somewhat experimental | opt-in |
 | `web_search` | Extra fortress `web_search` engines for GitHub, MDN, and Terraform docs | browser integration | Best on hosts with working browser-opening behavior | opt-in |
+| `yazi` | `y` cd-on-quit wrapper, `yr`/`yz`/`ywt` launchers, a `Ctrl-G y` path picker, and yazi-subshell awareness | `yazi` | Any interactive host with yazi; `yz` needs zoxide, `ywt` needs fzf | opt-in |
 
 ## Module Guides
 
@@ -41,6 +42,7 @@ stay documented by their catalog row and the fortress `USAGE.md`.
 | Module | Guide |
 | --- | --- |
 | `brew` | [README.md](../zsh-tll-citadel-dev-fortress/curated-modules/brew/README.md) |
+| `yazi` | [README.md](../zsh-tll-citadel-dev-fortress/curated-modules/yazi/README.md) |
 
 ## Enable Versus Fork Guidance
 
@@ -59,6 +61,7 @@ Good direct-enable candidates:
 - `docker`
 - `kubectl`
 - `web_search`
+- `yazi`
 
 > [!NOTE]
 > `git` is now enabled by default in `zsh-tll-citadel-dev-fortress`. Use

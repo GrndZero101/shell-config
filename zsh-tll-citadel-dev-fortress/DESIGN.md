@@ -59,7 +59,7 @@ It should feel capable, polished, and information-rich without becoming an opaqu
 - Curated optional modules are acceptable when they install into the same user-owned local module and function directories as hand-written modules. Keep them small, tool-oriented, and easy to inspect.
 - Keep interactive CLI ergonomics compact and predictable: when a shell-management command supports `--interactive`, it should also accept `-i` as the short operator path while preserving a fully non-interactive default.
 - Favor a small multi-key operator namespace over scattered ad hoc hotkeys. Fortress currently uses `Ctrl-G` plus plain-letter or symbol follow-up keys as the shell-management prefix and should keep that chord space compact, memorable, and documented.
-- Keep the operator namespace data-driven. The binding registry should act as the single source of truth for the live `bindkey` wiring, cheat-sheet output, and HUD or debug summaries so the shortcut surface does not drift.
+- Keep the operator namespace data-driven. The binding registry should act as the single source of truth for the live `bindkey` wiring, cheat-sheet output, and HUD or debug summaries so the shortcut surface does not drift. Modules extend the registry with `fortress-register-module-operator-binding` rather than calling `bindkey` themselves, and may never take a key the registry already uses.
 - If a common operator workflow is still too manual, awkward, or error-prone,
   treat that friction as a product signal to add or extend a fortress helper
   rather than accepting the manual path as the steady state.

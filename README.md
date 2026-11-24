@@ -186,6 +186,7 @@ Working today:
 - `csm reset-profile` for clean-state testing and recovery
 - `csm docs` for reading profile and module docs in the terminal, rendered with `glow` when installed
 - an opt-in curated `brew` module that keeps a git-tracked Brewfile as the source of truth, with tab completion
+- an opt-in curated `yazi` module: the upstream `y` cd-on-quit wrapper, launchers, a `Ctrl-G y` path picker, and yazi-subshell awareness
 - Television-backed branch management and cleanup helpers in the fortress profile
 - `gbm` for temp-branch, rewrite, squash, publish, and land git workflows
 - `csm tmux-profile` for switching the Dev Fortress tmux profiles

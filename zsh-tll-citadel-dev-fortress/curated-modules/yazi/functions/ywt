@@ -1,0 +1,29 @@
+#autoload
+
+# Pick a git worktree with fzf and open yazi there, through `y`.
+#
+# The yazi counterpart of gwtcd, which cds to the picked worktree instead.
+#
+# Arguments:
+#   None.
+# Returns:
+#   1 without fzf or when the pick is cancelled, otherwise y's status.
+# Side effects:
+#   May change the current directory, as `y` does.
+
+emulate -L zsh
+
+local selected
+
+if (( ! $+commands[fzf] )); then
+  print -u2 -r -- "ywt: fzf is not installed"
+  return 1
+fi
+
+selected="$(
+  command git worktree list --porcelain 2>/dev/null \
+    | awk '/^worktree / {sub(/^worktree /, "", $0); print $0}' \
+    | fzf --height=45% --layout=reverse --border --prompt='yazi worktree> '
+)" || return 1
+
+y "${selected}"

@@ -1,0 +1,35 @@
+#autoload
+
+# Zle widget: pick paths in yazi and insert them at the cursor.
+#
+# Uses yazi's --chooser-file: opening (Enter, or l on a file) writes the
+# selected paths and quits; q quits without choosing. Paths under the current
+# directory are inserted relative to it, like the fzf file widget, and every
+# path is quoted for the shell.
+#
+# Arguments:
+#   None.
+# Returns:
+#   0 after redrawing the prompt, 1 when no temporary file could be made.
+# Side effects:
+#   Runs yazi on the terminal and appends to LBUFFER.
+
+emulate -L zsh
+
+local tmp chosen
+local -a picked
+
+tmp="$(mktemp -t "yazi-pick.XXXXXX")" || return 1
+# Yazi needs the real terminal; a zle widget's stdin is not guaranteed to be it.
+command yazi --chooser-file="$tmp" </dev/tty >/dev/tty
+picked=("${(@f)$(<"$tmp")}")
+command rm -f -- "$tmp"
+
+for chosen in "${picked[@]}"; do
+  [[ -n "${chosen}" ]] || continue
+  [[ "${chosen}" == "${PWD}/"* ]] && chosen="${chosen#${PWD}/}"
+  [[ -n "${LBUFFER}" && "${LBUFFER}" != *' ' ]] && LBUFFER+=' '
+  LBUFFER+="${(q)chosen}"
+done
+
+zle reset-prompt

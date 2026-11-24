@@ -1,0 +1,20 @@
+#autoload
+
+# Open yazi at the root of the current git repository, through `y`.
+#
+# Arguments:
+#   None.
+# Returns:
+#   1 outside a git repository, otherwise y's status.
+# Side effects:
+#   May change the current directory, as `y` does.
+
+emulate -L zsh
+
+local repo_root
+
+repo_root="$(git-root)" || {
+  print -u2 -r -- "yr: not inside a git repository"
+  return 1
+}
+y "${repo_root}"

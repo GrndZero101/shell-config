@@ -1,0 +1,22 @@
+#autoload
+
+# Open yazi at the best zoxide match for a query, through `y`.
+#
+# Arguments:
+#   $@: zoxide query keywords, as for `z`.
+# Returns:
+#   1 without zoxide or a match, otherwise y's status.
+# Side effects:
+#   May change the current directory, as `y` does.
+
+emulate -L zsh
+
+local target
+
+if (( ! $+commands[zoxide] )); then
+  print -u2 -r -- "yz: zoxide is not installed"
+  return 1
+fi
+# zoxide prints its own "no match found" error.
+target="$(command zoxide query -- "$@")" || return 1
+y "${target}"

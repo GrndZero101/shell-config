@@ -1,5 +1,9 @@
 # Print the fortress operator binding registry.
 #
+# Core rows come first, then rows that enabled modules added through
+# fortress-register-module-operator-binding, so the cheat sheet, HUD, and
+# debug views list module chords too.
+#
 # Arguments:
 #   None.
 # Returns:
@@ -17,4 +21,6 @@ fortress-operator-binding-specs() {
   print -r -- $'^Gf\tCtrl-G f\tfortress-alias-find-widget\talias-find \tfortress operator prefix; type a query after the chord'
   print -r -- $'^Gu\tCtrl-G u\tfortress-hud-widget\tfortress-hud --human\trequires an empty command line to avoid clobbering typed input'
   print -r -- $'^Gd\tCtrl-G d\tfortress-debug-interactive-widget\tfortress-debug-interactive\trequires an empty command line to avoid clobbering typed input'
+  (( ${#SHELL_FORTRESS_MODULE_OPERATOR_BINDINGS} )) && print -rl -- "${SHELL_FORTRESS_MODULE_OPERATOR_BINDINGS[@]}"
+  return 0
 }

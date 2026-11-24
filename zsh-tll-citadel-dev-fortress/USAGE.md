@@ -70,6 +70,7 @@ Use the shared platform support guide for the current truth source:
 | `Ctrl-G f`      | insert `alias-find ` into the command line | fortress operator prefix; type a query after the chord |
 | `Ctrl-G u`      | run `fortress-hud --human`                | condensed runtime overview; requires an empty command line |
 | `Ctrl-G d`      | run `fortress-debug-interactive`          | fast widget and keybind debug view; requires an empty command line |
+| `Ctrl-G y`      | pick paths in yazi and insert them at the cursor | only with the `yazi` module enabled |
 | `vv`            | edit the current command line in `$EDITOR` | only when `SHELL_FORTRESS_ENABLE_ZSH_VI_MODE=1` |
 | `gx`            | open the URL or file path under cursor    | only when `SHELL_FORTRESS_ENABLE_ZSH_VI_MODE=1` |
 | `Esc Esc`       | prepend `sudo` to the current command line | provided by the fortress native `sudo-command-line` widget |
@@ -83,7 +84,7 @@ Use the shared platform support guide for the current truth source:
 > Aliases such as `ls`, `ll`, `tree`, `cat`, `grep`, `find`, and the git shorthand aliases keep command-aware completion wired to their underlying tools when those tools are installed.
 
 > [!TIP]
-> Fortress supports multi-key zle chords. The current operator namespace uses `Ctrl-G` as a compact prefix for high-signal shell-management actions.
+> Fortress supports multi-key zle chords. The current operator namespace uses `Ctrl-G` as a compact prefix for high-signal shell-management actions. Enabled modules can add their own `Ctrl-G` chords through `fortress-register-module-operator-binding`; they appear in `fortress-keybinds` and the HUD like core chords, and a key the registry already uses is refused with a startup warning.
 
 Fortress also supports user-local extensions under `${XDG_CONFIG_HOME:-$HOME/.config}/shell-config.local/zsh-tll-citadel-dev-fortress` for:
 
@@ -645,6 +646,7 @@ Fortress currently ships these curated optional modules:
 | `pass` | fortress-owned password-store aliases and simple open or copy helpers |
 | `television` | television-powered picker helpers plus optional `tv init zsh` integration when the tool is installed |
 | `web_search` | adds extra developer-oriented fortress `web_search` engines and helper aliases for GitHub, MDN, and Terraform docs |
+| `yazi` | `y` cd-on-quit wrapper, `yr`/`yz`/`ywt` launchers, a `Ctrl-G y` path picker, and yazi-subshell prompt marker and cwd sync |
 
 The fuller catalog and host guidance now live in:
 
@@ -657,6 +659,7 @@ Host-sensitive module notes:
 - `docker` and `kubectl` are best enabled on hosts where the backing runtime or kubeconfig is intentionally present
 - `pass` is best enabled only after the host already has a working GPG and password-store baseline
 - `aws` is most useful on workstation-style hosts that already have AWS CLI login and profile setup
+- `yazi` loads only when `yazi` is on `PATH`; `yz` needs zoxide and `ywt` needs fzf, and subshell cwd sync needs `ya`
 - `brew` loads only when `brew` is on `PATH`; it needs a Brewfile from `HOMEBREW_BUNDLE_FILE` or Homebrew's `--global` locations
 - inside a Dev Fortress workspace container, `aws-login` now prefers device-code mode by default because localhost callback OAuth is not guaranteed there
 
