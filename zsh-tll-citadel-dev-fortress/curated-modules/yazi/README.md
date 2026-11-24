@@ -34,8 +34,10 @@ directory.
 
 ## Yazi subshells
 
-Yazi can start a shell from inside itself (`!` in the default
-keymap). In such a shell, Yazi sets `YAZI_LEVEL` and `YAZI_ID`, and the
+Yazi can start a shell from inside itself with the `shell "$SHELL" --block`
+action. Its preset keymap has no key for that; bind one as in Yazi's
+[Dropping to the shell](https://yazi-rs.github.io/docs/tips/#dropping-to-the-shell)
+tip (`!`). In such a shell, Yazi sets `YAZI_LEVEL` and `YAZI_ID`, and the
 module:
 
 - prefixes the prompt with `󰇥 <level>`, so the subshell is not mistaken for a
