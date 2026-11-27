@@ -127,6 +127,13 @@ enable_yazi_module_in_fortress() {
   [ "$(cat "$TEST_YA_ARGS_FILE")" = "emit cd /" ]
 }
 
+@test "with the starship prompt the module leaves the marker to starship.toml" {
+  SHELL_FORTRESS_ACTIVE_PROMPT_ENGINE=starship YAZI_LEVEL=1 YAZI_ID=42 \
+    run_yazi_module "print -r -- \$PROMPT"
+  [ "$status" -eq 0 ]
+  [ "$output" = "%# " ]
+}
+
 @test "outside a yazi subshell the prompt and exit hook are untouched" {
   run_yazi_module "print -r -- \$PROMPT"
   [ "$status" -eq 0 ]

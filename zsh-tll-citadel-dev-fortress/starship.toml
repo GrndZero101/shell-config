@@ -28,6 +28,7 @@ $fill\
 ${env_var.SHELL_FORTRESS_PROMPT_TIME}\
 [](fg:lavender)\
 $line_break\
+${env_var.YAZI_LEVEL}\
 $character"""
 
 palette = "catppuccin_mocha"
@@ -156,6 +157,14 @@ disabled = true
 variable = "SHELL_FORTRESS_PROMPT_TIME"
 style = "bg:lavender"
 format = "[[  $env_value ](fg:crust bg:lavender)]($style)"
+
+# Yazi subshell marker (curated yazi module): yazi sets YAZI_LEVEL in the shells it starts, and the
+# module is hidden everywhere else. It sits on the input line because a prefix outside starship
+# pushes the $fill line past the terminal width.
+[env_var.YAZI_LEVEL]
+variable = "YAZI_LEVEL"
+style = "fg:yellow"
+format = "[󰇥 $env_value ]($style)"
 
 [line_break]
 disabled = false

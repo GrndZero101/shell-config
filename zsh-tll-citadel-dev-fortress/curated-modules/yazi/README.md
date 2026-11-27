@@ -40,8 +40,10 @@ action. Its preset keymap has no key for that; bind one as in Yazi's
 tip (`!`). In such a shell, Yazi sets `YAZI_LEVEL` and `YAZI_ID`, and the
 module:
 
-- prefixes the prompt with `󰇥 <level>`, so the subshell is not mistaken for a
-  top-level shell
+- marks the prompt with `󰇥 <level>`, so the subshell is not mistaken for a
+  top-level shell: in front of the native prompt, or before `❯` on starship's
+  input line, where the fortress `starship.toml` draws it (a prefix would push
+  starship's full-width first line past the terminal edge)
 - moves yazi to the subshell's directory when the subshell exits, using the
   upstream [DDS](https://yazi-rs.github.io/docs/dds/) `ya emit cd` recipe
   (needs `ya`, which ships with yazi)

@@ -19,8 +19,11 @@ fi
 # action), so the rest only applies inside one of those subshells.
 if [[ -n "${YAZI_LEVEL:-}" ]]; then
   # Mark the prompt so a yazi subshell is never mistaken for a top-level shell.
-  # Works for the native and starship prompts alike, both set before modules.
-  PROMPT="%F{220}󰇥 ${YAZI_LEVEL}%f ${PROMPT}"
+  # Starship draws the marker itself (env_var.YAZI_LEVEL in starship.toml):
+  # a prefix here would push its full-width $fill line past the terminal edge.
+  if [[ "${SHELL_FORTRESS_ACTIVE_PROMPT_ENGINE:-native}" != starship ]]; then
+    PROMPT="%F{220}󰇥 ${YAZI_LEVEL}%f ${PROMPT}"
+  fi
 
   if [[ -n "${YAZI_ID:-}" ]] && (( $+commands[ya] )); then
     # Upstream DDS recipe: when the subshell exits, move yazi to its last
