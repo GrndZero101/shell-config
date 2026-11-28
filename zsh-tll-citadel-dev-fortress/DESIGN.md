@@ -34,6 +34,7 @@ It should feel capable, polished, and information-rich without becoming an opaqu
   - use the tool-specific Catppuccin repository when one exists
   - keep the implementation as native to the tool as possible
 - Keep native zsh behavior understandable even when richer tools are layered in.
+- Never shadow a standard command (`ls`, `cat`, `grep`, `find`) with a modern replacement: their flags differ, so pasted commands and muscle memory break. Richer tools are called by their own names or given new alias names (`ll`, `tree`).
 - Favor graceful degradation when optional tools are missing.
 - Keep plugin adoption selective and value-driven.
 - Prefer a persistent, user-owned fortress settings file for default startup behavior instead of requiring login-time environment injection.

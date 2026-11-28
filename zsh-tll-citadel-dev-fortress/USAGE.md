@@ -369,14 +369,15 @@ Each `[module_resolution]` line ends with the recorded load outcome:
 
 When the backing tools are installed, fortress provides a small baseline alias set:
 
+> [!IMPORTANT]
+> Fortress never shadows a standard command. `ls`, `cat`, `grep` and `find` stay the system's
+> own, because their modern replacements take different flags (`rg -E` is `--encoding`, `fd`
+> has no `-type`) and pasted commands would break. Call `eza`, `bat`, `rg` and `fd` by name.
+
 | Alias | Purpose |
 | --- | --- |
-| `ls` | `eza --group-directories-first --icons=auto` |
 | `ll` | `eza -lag --group-directories-first --icons=auto --header --git` |
 | `tree` | `eza --tree --icons=auto` |
-| `cat` | `bat --paging=never` |
-| `grep` | `rg` |
-| `find` | `fd` |
 | `ga` | `git add` |
 | `gc` | `git commit` |
 | `gd` | `git diff` |
@@ -403,12 +404,8 @@ They also show a `source` column so you can quickly see whether an alias came fr
 
 | Alias | Expands to | Notes |
 | --- | --- | --- |
-| `ls` | `eza --group-directories-first --icons=auto` | uses a profile-local Catppuccin Mocha `theme.yml` when `eza` is installed |
-| `ll` | `eza -lag --group-directories-first --icons=auto --header --git` or `ls -lah` | richer long view with header row and git status; falls back to `ls -lah` when `eza` is missing |
+| `ll` | `eza -lag --group-directories-first --icons=auto --header --git` or `ls -lah` | richer long view with header row and git status, with a profile-local Catppuccin Mocha `theme.yml`; falls back to `ls -lah` when `eza` is missing |
 | `tree` | `eza --tree --icons=auto` | uses the same Catppuccin Mocha `eza` theme |
-| `cat` | `bat --paging=never` | only when `bat` is installed |
-| `grep` | `rg` | only when `rg` is installed |
-| `find` | `fd` | only when `fd` is installed |
 | `jqp` | `jq .` | only when `jq` is installed |
 
 ### Git
@@ -442,10 +439,10 @@ They also show a `source` column so you can quickly see whether an alias came fr
 | Tool     | How it is used                                                       |
 | -------- | -------------------------------------------------------------------- |
 | `eza`    | richer directory listing and tree output with a vendored Catppuccin Mocha theme in [`config/eza/theme.yml`](config/eza/theme.yml); fortress uses icons by default and enables header plus git status in `ll`; refreshable with `csm sync-catppuccin eza` |
-| `bat`    | better file viewing through `cat` alias                              |
+| `bat`    | better file viewing, called as `bat`; `cat` stays the system's       |
 | `fzf`    | fuzzy file, directory, and history selection via widgets and helpers |
-| `rg`     | used as the `grep` alias when installed                              |
-| `fd`     | used as the `find` alias when installed                              |
+| `rg`     | fast search, called as `rg`; `grep` stays the system's               |
+| `fd`     | fast file finding, called as `fd`; `find` stays the system's         |
 | `jq`     | pretty-print JSON through `jqp`                                      |
 | `glow`   | markdown rendering for `csm docs`; fortress exports `GLAMOUR_STYLE` to the vendored official Catppuccin Mocha theme in [`config/glow/catppuccin-mocha.json`](config/glow/catppuccin-mocha.json) unless you set your own; refreshable with `csm sync-catppuccin glow` |
 | `starship` | richer fortress prompt engine using the profile-local Catppuccin preset in [`starship.toml`](starship.toml) |

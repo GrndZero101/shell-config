@@ -54,42 +54,32 @@ if (( $+commands[glow] )) && [[ -z "${GLAMOUR_STYLE:-}" && -r "${ZDOTDIR}/config
   export GLAMOUR_STYLE="${ZDOTDIR}/config/glow/catppuccin-mocha.json"
 fi
 
+# Never alias a standard command (ls, cat, grep, find) to a modern replacement:
+# their flags differ (rg -E is --encoding, eza -t takes a field, fd has no -type),
+# so pasted commands and habits break. Use the modern tools by their own names.
 if (( $+commands[eza] )); then
   export EZA_CONFIG_DIR="${ZDOTDIR}/config/eza"
-  alias ls='eza --group-directories-first --icons=auto'
   alias ll='eza -lag --group-directories-first --icons=auto --header --git'
   alias tree='eza --tree --icons=auto'
-  fortress-register-alias-source core ls ll tree
+  fortress-register-alias-source core ll tree
 
   compdef _gnu_generic eza
-  compdef ls=eza ll=eza tree=eza
+  compdef ll=eza tree=eza
 else
   alias ll='ls -lah'
   fortress-register-alias-source core ll
 fi
 
 if (( $+commands[bat] )); then
-  alias cat='bat --paging=never'
-  fortress-register-alias-source core cat
-
   compdef _gnu_generic bat
-  compdef cat=bat
 fi
 
 if (( $+commands[rg] )); then
-  alias grep='rg'
-  fortress-register-alias-source core grep
-
   compdef _gnu_generic rg
-  compdef grep=rg
 fi
 
 if (( $+commands[fd] )); then
-  alias find='fd'
-  fortress-register-alias-source core find
-
   compdef _gnu_generic fd
-  compdef find=fd
 fi
 
 if (( $+commands[jq] )); then
