@@ -8,6 +8,7 @@ shell_config_path_candidates=(
   "${HOME}/.local/bin"
   "${HOME}/bin"
   "${XDG_BIN_HOME:-${HOME}/.local/bin}"
+  "${HOME}/.opencode/bin"
   /home/linuxbrew/.linuxbrew/bin
   /home/linuxbrew/.linuxbrew/sbin
   /opt/homebrew/bin
