@@ -26,6 +26,15 @@ Current covered flows:
   isolated tmux socket
 - fortress live-shell module resolution in `fortress-hud` and `fortress-debug-interactive`
 - curated `aws`, `brew`, and `yazi` module helpers, using stub CLIs that record calls
+
+> [!WARNING]
+> A stub must be the CLI that actually runs. The brew tests start a plain (not login)
+> `zsh -c`, pin the stub first on `PATH`, and refuse with exit 97 unless `brew` resolves
+> to it (`stub_pin_guard` in `test_helper.bash`); `setup()` fails otherwise. A login
+> shell's profile (macOS's `path_helper`) once put the real Homebrew first, and
+> `brew-sync`'s confirmation uninstalled every formula. Use `stub_pin_guard` for any
+> new stubbed CLI that can change the host.
+
 - real zsh tab completion via `tests/support/capture-completion.zsh`, which drives
   `zsh -f -i` in a pseudo-terminal and prints the offered candidates
 - terminal-only code paths such as `csm docs` rendering via

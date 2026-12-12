@@ -6,6 +6,11 @@
 # is tested without touching the host's Homebrew. Completion tests drive a
 # real zsh completion session via tests/support/capture-completion.zsh. The
 # real-Homebrew tests at the end are opt-in via SHELL_CONFIG_TEST_REAL_BREW=1.
+#
+# Every test shell pins the stub first on PATH and refuses (exit 97) unless
+# `brew` resolves to it (stub_pin_guard), and setup() fails unless it does: a
+# test must never reach the host's Homebrew, whose brew-sync confirmation would
+# uninstall everything an empty test Brewfile does not list.
 
 load test_helper
 bats_require_minimum_version 1.5.0
@@ -79,16 +84,26 @@ esac
 exit 0
 EOF
   chmod +x "$HOME/.local/bin/brew"
+
+  # Refuse the whole test unless its shell's brew is the stub above.
+  run_brew_module 'whence -p brew'
+  if [[ "$status" -ne 0 || "$output" != "$HOME/.local/bin/brew" ]]; then
+    echo "refusing to run: the test shell's brew is '$output' (exit $status), not the stub" >&2
+    return 1
+  fi
 }
 
 teardown() {
   teardown_isolated_shell_config_env
 }
 
-# Run a command in a login zsh with the curated brew module sourced.
+# Run a command in a zsh with the curated brew module sourced and the brew
+# stub pinned first on PATH. Not a login shell: its profile can reorder PATH.
 # Arguments:
 #   $1 - zsh command string.
 #   $2 - Optional text fed to stdin (default: none, i.e. EOF).
+# Returns:
+#   The command's status in $status; 97 when brew is not the stub.
 run_brew_module() {
   local repo_root module_root
   repo_root="$(shell_config_repo_root)"
@@ -108,7 +123,7 @@ run_brew_module() {
     FAKE_BREW_FAIL_DUMP="${FAKE_BREW_FAIL_DUMP:-}" \
     FAKE_BREW_NOT_INSTALLED="${FAKE_BREW_NOT_INSTALLED:-}" \
     HOMEBREW_BUNDLE_FILE="${HOMEBREW_BUNDLE_FILE-$BREWFILE}" \
-    /bin/zsh -lc "fpath=(\"$module_root/functions\" \$fpath); source \"$module_root/module.zsh\"; $1" <<< "${2:-}"
+    /bin/zsh -c "$(stub_pin_guard brew)fpath=(\"$module_root/functions\" \$fpath); source \"$module_root/module.zsh\"; $1" <<< "${2:-}"
 }
 
 @test "brew-file honors HOMEBREW_BUNDLE_FILE and fails clearly when it is missing" {
@@ -215,7 +230,7 @@ complete_brew() {
   local repo_root module_root
   repo_root="$(shell_config_repo_root)"
   module_root="$repo_root/zsh-tll-citadel-dev-fortress/curated-modules/brew"
-  printf 'fpath=(%q $fpath)\nsource %q\n' "$module_root/functions" "$module_root/module.zsh" > "$TEST_ROOT/complete-setup.zsh"
+  { stub_pin_guard brew; printf '\nfpath=(%q $fpath)\nsource %q\n' "$module_root/functions" "$module_root/module.zsh"; } > "$TEST_ROOT/complete-setup.zsh"
 
   run env \
     PATH="$HOME/.local/bin:$PATH" \
@@ -392,6 +407,35 @@ tap "dumped"' ]
   run_interactive_zsh_in_test_env "fortress-debug-interactive"
   [ "$status" -eq 0 ]
   [[ "$output" == *"== Homebrew =="*"brewfile: $BREWFILE"* ]]
+}
+
+# Put a fake "host" brew first on PATH from a startup file, as macOS's
+# path_helper does for a login shell, and record any call that reaches it.
+fake_host_brew_first() {
+  mkdir -p "$TEST_ROOT/host-bin"
+  printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "%s"\nexit 0\n' "$TEST_ROOT/host-brew.log" > "$TEST_ROOT/host-bin/brew"
+  chmod +x "$TEST_ROOT/host-bin/brew"
+  printf 'path=(%q $path)\n' "$TEST_ROOT/host-bin" > "$HOME/.zshenv"
+  cp "$HOME/.zshenv" "$HOME/.zprofile"
+}
+
+@test "a startup file that puts another brew first never reaches it: the stub stays pinned" {
+  fake_host_brew_first
+
+  FAKE_BREW_UNDECLARED='htop' run_brew_module "brew-sync" "y"
+  [ "$status" -eq 0 ]
+  grep -qxF "bundle cleanup --file=$BREWFILE --formula --cask --tap --force" "$FAKE_BREW_LOG"
+  [ ! -e "$TEST_ROOT/host-brew.log" ]
+}
+
+@test "with no stub to pin, the test shell refuses before any brew call" {
+  fake_host_brew_first
+  rm "$HOME/.local/bin/brew"
+
+  FAKE_BREW_UNDECLARED='htop' run_brew_module "brew-sync" "y"
+  [ "$status" -eq 97 ]
+  [[ "$output" == *"refusing: brew is $TEST_ROOT/host-bin/brew, not the test stub"* ]]
+  [ ! -e "$TEST_ROOT/host-brew.log" ]
 }
 
 @test "brew-add and brew-rm keep a real Brewfile exact, deduped, and symlinked (opt-in)" {

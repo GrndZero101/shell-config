@@ -70,6 +70,22 @@ run_interactive_zsh_in_test_env() {
   popd >/dev/null || return 1
 }
 
+# Print zsh code that puts a test's stub first on PATH, then refuses to go on
+# unless the command resolves to that stub. Prefix it to every `zsh -c` that
+# drives a stubbed CLI: a startup file can reorder PATH (macOS's path_helper in
+# /etc/zprofile does, for a login shell), and a destructive helper such as
+# brew-sync must never reach the host's real CLI.
+# Arguments:
+#   $1 - Command name, such as brew.
+#   $2 - Directory holding its stub (default: $HOME/.local/bin).
+# Returns:
+#   0 after printing; the printed code exits 97 when the stub is not what runs.
+stub_pin_guard() {
+  local name="$1" stub_dir="${2:-$HOME/.local/bin}"
+  printf 'path=(%q $path); [[ "$(whence -p %q)" == %q ]] || { print -u2 -- "refusing: %s is ${$(whence -p %q):-missing}, not the test stub"; exit 97; }; ' \
+    "$stub_dir" "$name" "$stub_dir/$name" "$name" "$name"
+}
+
 strip_ansi() {
   printf '%s' "$1" | sed -E $'s/\x1B\\[[0-9;]*[A-Za-z]//g'
 }
